@@ -1,12 +1,15 @@
 // Showcase Slider
+// The scroll animation (_showcase.scss) moves the track left by half its width
+// and then starts over, so the tiles must appear exactly twice for it to loop
+// seamlessly and show every tile, however many tiles there are.
 const track = document.querySelector('.showcase-track');
 const items = Array.from(track.children);
-if (track.children.length < 10) {
-    items.forEach(item => {
-        const clone = item.cloneNode(true);
-        track.appendChild(clone);
-    });
-}
+items.forEach(item => {
+    const clone = item.cloneNode(true);
+    track.appendChild(clone);
+});
+// 2.5s per tile keeps the same pace (about 95px/s) whatever the tile count.
+track.style.animationDuration = `${items.length * 2.5}s`;
 
 // Tabs timeline
 const _timeline = document.getElementById("timeline");
