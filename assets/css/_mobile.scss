@@ -91,7 +91,9 @@
     }
 
     .timeline {
-        height: 315px;
+        // Tall enough for the tallest pane (2025: two cards plus two text
+        // paragraphs) so the bottom card isn't clipped by overflow: hidden.
+        height: 370px;
         overflow: hidden;
         border-radius: 20px;
 
@@ -194,7 +196,7 @@
                 }
             }
 
-            // Same grid layouts as desktop, shrunk to fit the 315px box. zoom also
+            // Same grid layouts as desktop, shrunk to fit the 370px box. zoom also
             // shrinks each card's margins, so only the gaps and the text size need
             // setting here. The gaps still leave room for the cards' tilt.
             .timeline-two-images-a,
