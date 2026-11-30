@@ -1,0 +1,79 @@
+# Lets Claude Code handle GitHub issues and PRs: a comment containing the
+# trigger phrase (default "@santa-claude") makes Claude read the issue, make
+# the change on a claude/... branch and open a PR against gh-pages.
+#
+# Runs on OpenRouter, using the OPENROUTER_API_KEY Actions secret.
+# The Claude GitHub App must be installed on the repo, because it supplies
+# the token Claude uses to push branches and comment.
+#
+# Settings → Secrets and variables → Actions → Variables:
+#   CLAUDE_ALLOWED_USERS   Required. GitHub usernames allowed to start a run,
+#                          comma-separated with no spaces, e.g. "alice,bob".
+#                          While it is empty or unset, nobody can start one.
+#   CLAUDE_TRIGGER_PHRASE  Optional. Defaults to "@santa-claude".
+#   OPENROUTER_MODEL       Optional. Any OpenRouter model ID; defaults to
+#                          "anthropic/claude-sonnet-5.5". Append "[1m]" to give
+#                          a model with a 1M context window its full context.
+#
+# A run also needs write access to the repo; the action checks that itself.
+#
+# This file reaches prod (web2023) with the staging → prod PRs. The repository
+# check below keeps it from running there.
+
+name: Claude Code
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  issues:
+    types: [opened, assigned]
+  pull_request_review:
+    types: [submitted]
+
+jobs:
+  claude:
+    # A job-level `if:` can't use env, so the trigger default is repeated.
+    if: |
+      github.repository == 'onesteplicensing/web2025' &&
+      contains(format(',{0},', vars.CLAUDE_ALLOWED_USERS), format(',{0},', github.actor)) &&
+      (
+        (github.event_name == 'issue_comment' && contains(github.event.comment.body, vars.CLAUDE_TRIGGER_PHRASE || '@santa-claude')) ||
+        (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, vars.CLAUDE_TRIGGER_PHRASE || '@santa-claude')) ||
+        (github.event_name == 'pull_request_review' && contains(github.event.review.body, vars.CLAUDE_TRIGGER_PHRASE || '@santa-claude')) ||
+        (github.event_name == 'issues' && (contains(github.event.issue.body, vars.CLAUDE_TRIGGER_PHRASE || '@santa-claude') || contains(github.event.issue.title, vars.CLAUDE_TRIGGER_PHRASE || '@santa-claude')))
+      )
+    runs-on: ubuntu-latest
+    # Caps the cost of a run that goes wrong.
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write
+      actions: read
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 1
+
+      - name: Run Claude Code
+        uses: anthropics/claude-code-action@v1
+        with:
+          # The action won't start without this input. The OpenRouter key is
+          # also sent as ANTHROPIC_AUTH_TOKEN below, which is what OpenRouter
+          # authenticates with (per OpenRouter's Claude Code guide).
+          anthropic_api_key: ${{ secrets.OPENROUTER_API_KEY }}
+          trigger_phrase: ${{ vars.CLAUDE_TRIGGER_PHRASE || '@santa-claude' }}
+          claude_args: |
+            --model "${{ vars.OPENROUTER_MODEL || 'anthropic/claude-sonnet-5.5' }}"
+        env:
+          # The base URL is /api, not /api/v1: Claude Code appends /v1/messages.
+          ANTHROPIC_BASE_URL: https://openrouter.ai/api
+          ANTHROPIC_AUTH_TOKEN: ${{ secrets.OPENROUTER_API_KEY }}
+          # Claude Code's background tasks and subagents would otherwise ask for
+          # Anthropic model IDs, which OpenRouter names differently.
+          ANTHROPIC_DEFAULT_HAIKU_MODEL: anthropic/claude-haiku-5.5
+          CLAUDE_CODE_SUBAGENT_MODEL: ${{ vars.OPENROUTER_MODEL || 'anthropic/claude-sonnet-5.5' }}
