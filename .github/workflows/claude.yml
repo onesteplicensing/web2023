@@ -2,6 +2,9 @@
 # trigger phrase (default "@santa-claude") makes Claude read the issue, make
 # the change on a claude/... branch and open a PR against gh-pages.
 #
+# Before Claude starts, the job serves the site at localhost:4000, and Claude
+# gets a headless Chrome to check its changes at desktop and phone widths.
+#
 # Runs on OpenRouter, using the OPENROUTER_API_KEY Actions secret.
 # The Claude GitHub App must be installed on the repo, because it supplies
 # the token Claude uses to push branches and comment.
@@ -59,6 +62,25 @@ jobs:
         with:
           fetch-depth: 1
 
+      # Same Ruby setup as pages.yml, so Claude can see the site it changes.
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+          bundler-cache: true
+
+      # Keeps running for the rest of the job and rebuilds on every file change,
+      # including Claude's edits.
+      - name: Serve the site at localhost:4000
+        run: |
+          nohup bundle exec jekyll serve --port 4000 > /tmp/jekyll.log 2>&1 &
+          for i in $(seq 90); do
+            curl -sf http://localhost:4000/ > /dev/null && exit 0
+            sleep 2
+          done
+          cat /tmp/jekyll.log
+          exit 1
+
       - name: Run Claude Code
         uses: anthropics/claude-code-action@v1
         with:
@@ -67,8 +89,15 @@ jobs:
           # authenticates with (per OpenRouter's Claude Code guide).
           anthropic_api_key: ${{ secrets.OPENROUTER_API_KEY }}
           trigger_phrase: ${{ vars.CLAUDE_TRIGGER_PHRASE || '@santa-claude' }}
+          # Through OpenRouter the action uses acceptEdits, where any command or
+          # tool not listed in --allowedTools is refused, hence the explicit list.
+          # "browser" is a headless Chrome (already installed on GitHub's Ubuntu
+          # runners) driven by Playwright MCP.
           claude_args: |
             --model "${{ vars.OPENROUTER_MODEL || 'anthropic/claude-sonnet-5.5' }}"
+            --mcp-config '{"mcpServers":{"browser":{"command":"npx","args":["-y","@playwright/mcp@0.0.85","--headless","--browser","chrome","--no-sandbox","--isolated","--viewport-size","1440x900","--output-dir","/tmp/playwright-mcp"]}}}'
+            --allowedTools "mcp__browser,Bash(tail:*)"
+            --append-system-prompt "This run is in GitHub Actions, not on the user's Mac, so ignore the Docker and .mcp.json instructions in CLAUDE.md. Jekyll is already serving this checkout at http://localhost:4000 and rebuilds a few seconds after each file change. Check its log for build errors with: tail -n 50 /tmp/jekyll.log. A headless Chrome is available through the browser tools. After any visual change, look at the affected section at desktop width (1440px) and phone width (390px) with browser_resize and browser_take_screenshot before you finish, and say in your reply what you checked. Take screenshots without a file name so they stay out of the repo, and never commit screenshots."
         env:
           # The base URL is /api, not /api/v1: Claude Code appends /v1/messages.
           ANTHROPIC_BASE_URL: https://openrouter.ai/api
