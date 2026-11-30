@@ -328,7 +328,7 @@
             }
 
             .img-2 img {
-                width: 220px;
+                width: 245px;
             }
 
             .img-1 {
@@ -339,6 +339,9 @@
             .img-2 {
                 --tilt: 6deg;
                 justify-self: center;
+                // Pull the card up toward the text, into the 60px row gap.
+                // zoom on narrower screens scales this down automatically.
+                margin-top: -20px;
             }
         }
 

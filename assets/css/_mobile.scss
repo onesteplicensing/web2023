@@ -91,7 +91,9 @@
     }
 
     .timeline {
-        height: 315px;
+        // Tall enough for the tallest pane (2025: two cards plus two text
+        // paragraphs) so the bottom card isn't clipped by overflow: hidden.
+        height: 370px;
         overflow: hidden;
         border-radius: 20px;
 
