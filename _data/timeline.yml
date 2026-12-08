@@ -69,10 +69,10 @@
       BRP launched their Collectable Diecast<br><br>
       BRP launched their brand new<br>Outlander Ride On Toy
     images:
-      - https://i.ibb.co/gbZWjXzJ/timeline2024-canam1.jpg # top: Defender
-      - https://i.ibb.co/SLhgnvz/dcm-logo-grey.png # right, biggest: Diecast Masters
-      - https://i.ibb.co/Mk8084qY/timeline2024-canam2.jpg # bottom left: snowmobile
-      - https://i.ibb.co/WW9W9567/timeline2024-canam3.jpg # bottom right: Outlander
+      - https://i.ibb.co/h1yJsdmW/timeline2024-defender.jpg # top: Defender
+      - https://i.ibb.co/SLhgnvz/dcm-logo-grey.png # right: Diecast Masters
+      - https://i.ibb.co/chSg1S1N/timeline2024-snowmobile.jpg # bottom left: snowmobile
+      - https://i.ibb.co/gF945vfZ/timeline2024-outlander.jpg # bottom right: Outlander
 
 - year: 2025
   template: timeline-two-images-a

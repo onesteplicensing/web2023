@@ -489,7 +489,7 @@
             }
         }
 
-        // Layout 1: card above the text, biggest card on the right, two cards
+        // Layout 1: card above the text, second card on the right, two cards
         // along the bottom. (Four-image spacing is set after the tiers below.)
         .timeline-four-images-a,
         .timeline-four-images-b {
@@ -501,10 +501,20 @@
                     "img3 img4";
             }
 
+            // 186px is the biggest that keeps the panel no taller than the year
+            // buttons beside it at 1400px+ (with the spacing set after the tiers
+            // below), so the timeline doesn't change height when it rotates to
+            // a four-image year.
             .img-1 img,
             .img-3 img,
             .img-4 img {
-                width: 160px;
+                width: 186px;
+            }
+
+            .img-1,
+            .img-3,
+            .img-4 {
+                padding: 16px;
             }
 
             .img-2 img {
@@ -530,7 +540,7 @@
             }
         }
 
-        // Layout 2: biggest card on the left, card above the text on the right,
+        // Layout 2: second card on the left, card above the text on the right,
         // two cards along the bottom.
         .timeline-four-images-b.layout-2 {
             .content {
@@ -627,8 +637,8 @@
         .timeline-four-images-a,
         .timeline-four-images-b {
             .content {
-                gap: 30px 50px;
-                padding: 10px 20px 0 30px;
+                gap: 20px 50px;
+                padding: 0 20px 0 30px;
             }
         }
     }
