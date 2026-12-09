@@ -345,6 +345,15 @@
             }
         }
 
+        // 2025 only: the Koenigsegg logo (img-2) is a long wordmark beside a
+        // crest, so at the 245px both cards share its letters read much smaller
+        // than the compact "nilu" wordmark (img-1). Size it up for similar
+        // visual impact. Scoped to the 2025 pane so 2023, which shares
+        // timeline-two-images-a, keeps its 245px card.
+        .timeline-two-images-a#v-2025 .img-2 img {
+            width: 320px;
+        }
+
         // Layout 2: text top left with a card under it, second card on the right.
         .timeline-two-images-b.layout-2 {
             .content {
