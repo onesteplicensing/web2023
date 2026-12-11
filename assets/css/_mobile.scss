@@ -91,7 +91,9 @@
     }
 
     .timeline {
-        height: 315px;
+        // Tall enough for the tallest pane (2025: two cards plus two text
+        // paragraphs) so the bottom card isn't clipped by overflow: hidden.
+        height: 370px;
         overflow: hidden;
         border-radius: 20px;
 
@@ -134,10 +136,11 @@
             }
         }
 
+        // Keyed by template (like _timeline.scss), not by year, so a new
+        // year picks up the mobile layout of whichever template it uses.
         .tab-content {
 
-
-            #v-2019 .content {
+            .timeline-template-1 .content {
                 margin-top: 0;
                 padding: 50px 0 0 0;
 
@@ -150,7 +153,7 @@
                 }
             }
 
-            #v-2021 {
+            .timeline-template-2 {
                 .content {
                     ul {
                         zoom: .3;
@@ -165,9 +168,9 @@
                 }
             }
 
-            #v-2022 .content,
-            #v-2023 .content,
-            #v-2024 .content {
+            .timeline-template-3 .content,
+            .timeline-template-4 .content,
+            .timeline-template-5 .content {
                 padding: 30px 0 0 0;
                 gap: 30px;
 
@@ -180,7 +183,7 @@
                 }
             }
 
-            #v-2025 .content {
+            .timeline-template-6 .content {
                 padding: 0;
                 gap: 30px;
 
@@ -190,6 +193,43 @@
 
                 .img-container {
                     zoom: .4;
+                }
+            }
+
+            // Same grid layouts as desktop, shrunk to fit the 370px box. zoom also
+            // shrinks each card's margins, so only the gaps and the text size need
+            // setting here. The gaps still leave room for the cards' tilt.
+            .timeline-two-images-a,
+            .timeline-two-images-b,
+            .timeline-three-images-a,
+            .timeline-three-images-b,
+            .timeline-four-images-a,
+            .timeline-four-images-b {
+                .content {
+                    gap: 16px;
+                    padding: 10px 0 0 0;
+
+                    p {
+                        font-size: 18px;
+                    }
+                }
+
+                .img-container {
+                    zoom: .35;
+                }
+            }
+
+            .timeline-three-images-a,
+            .timeline-three-images-b {
+                .img-container {
+                    zoom: .3;
+                }
+            }
+
+            .timeline-four-images-a,
+            .timeline-four-images-b {
+                .img-container {
+                    zoom: .25;
                 }
             }
         }

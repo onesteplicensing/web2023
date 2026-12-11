@@ -8,7 +8,10 @@ Jekyll 4.4 static site for OneStep Licensing (a brand licensing agent). No JS bu
 
 - **This repo is staging:** `onesteplicensing/web2025` (`origin`), served at https://weathered-dust-1420.onesteplicensing.com.
 - **Prod is a separate repo:** `onesteplicensing/web2023` (git remote `prod`), served at https://www.onesteplicensing.com.
-- **Both sites publish from `gh-pages`, the only branch that matters here.** `main` is GitHub's default branch but stale (2024). `jek-v4` and `feat/jek-v4-with-data` hold unmerged 2025 work.
+- **Both sites publish from `gh-pages`, the only branch that matters here.**
+  - Since Nov 2026 it is also staging's GitHub default branch, so a commit pushed to it with `Fixes #N` closes issue N.
+  - Prod's default branch is still `master`.
+  - `main` is stale (2024) and unused. `jek-v4` and `feat/jek-v4-with-data` hold unmerged 2025 work.
 - **Changes flow staging → prod through a PR the user opens and merges themselves.**
   - Never open, merge or push anything to prod.
   - Those PRs are merged with "Create a merge commit", never squash. A squash merge breaks shared history and caused deleted files to come back in Nov 2025.
@@ -16,6 +19,9 @@ Jekyll 4.4 static site for OneStep Licensing (a brand licensing agent). No JS bu
 - **Deploys run through GitHub Actions.** `.github/workflows/pages.yml` runs on every push to `gh-pages` and is identical in both repos.
   - Each repo's custom domain is set in its own Settings → Pages, not in a `CNAME` file.
   - Never copy a `CNAME` from one repo to the other.
+- **`.github/workflows/claude.yml` runs Claude Code on issues and PRs** when an allowed user writes the trigger phrase (default `@santa-claude`). It runs on OpenRouter.
+  - Its settings are repo variables, listed at the top of the file.
+  - It reaches prod with the staging → prod PRs, but a repository check keeps it from running there.
 - **`Gemfile.lock` must keep the `x86_64-linux` platform,** or the Actions build fails. It originally only had Windows.
 
 ## Commands
@@ -66,3 +72,8 @@ Most content edits are YAML edits in `_data/`, not HTML.
 - **JS:** plain scripts in `assets/js/` (Bootstrap bundle plus small per-feature files). Pages that need them load them directly, e.g. `toysGallery.js` on toy pages.
 - **Images:** many are hosted on imgbb (`i.ibb.co`); the rest live in `assets/images/`. Source media is on the Google Drive linked in the README.
 - **Stray files at the repo root get published:** files without front matter, such as `README.md`, `LICENSE.md`, `docker-compose.yml` and `run-script.txt`, are copied to the site as static files. Add anything that mustn't be public to `exclude:` in `_config.yml`.
+
+## Guidelines
+- make no assumptions, ask the user as many clarifying questions in multi-turn style as much as needed
+- when provided with new asset (images) in github issue, let's use the github hosted image URL
+- when a commit fixes a GitHub issue, write `Fixes #N` in its message (not `refs #N`), so the issue closes when the commit is pushed to `gh-pages`
